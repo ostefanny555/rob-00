@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+<meta name="theme-color" content="#050505">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<title>Robô Interativo</title>
+
+<style>
+
+:root {
+    --eye-white: #f0faff;
+    --dark-bg: #050505;
+    --glow-soft: rgba(240,250,255,0.15);
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+
+    margin: 0;
+    padding: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: var(--dark-bg);
+
+    overflow: hidden;
+
+    touch-action: manipulation;
+
+    overscroll-behavior: none;
+
+    user-select: none;
+    -webkit-user-select: none;
+
+}
+
+body {
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    min-height: 100dvh;
+
+}
+
+
+/* =========================================
+   ORIENTAÇÃO
+========================================= */
+
+#orientation-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    background: #000;
+
+    color: white;
+
+    z-index: 99999;
+
+    display: none;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+
+    font-family: Arial,sans-serif;
+
+}
+
+#orientation-overlay div {
+
+    font-size: 50px;
+
+}
+
+#orientation-overlay p {
+
+    font-size: 18px;
+
+}
+
+@media (orientation:portrait) {
+
+    #orientation-overlay {
+
+        display:flex;
+
+    }
+
+}
+
+
+/* =========================================
+   ROSTO
+========================================= */
+
+.face-container {
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    width:100vw;
+
+    height:100vh;
+
+    animation:float 5s ease-in-out infinite;
+
+}
+
+@keyframes float {
+
+    0%,100% {
+
+        transform:translateY(0);
+
+    }
+
+    50% {
+
+        transform:translateY(-12px);
+
+    }
+
+}
+
+
+/* =========================================
+   OLHOS
+========================================= */
+
+.eyes-row {
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:clamp(60px,11vw,160px);
+
+    width:100vw;
+
+}
+
+
+.eye {
+
+    width:clamp(170px,22vw,330px);
+
+    height:clamp(150px,20vw,290px);
+
+    background:var(--eye-white);
+
+    border-radius:80px;
+
+    box-shadow:
+
+        0 0 30px var(--glow-soft),
+
+        0 0 70px rgba(240,250,255,0.07);
+
+    transition:
+
+        all .4s cubic-bezier(
+            .175,
+            .885,
+            .32,
+            1.275
+        );
+
+}
+
+
+/* =========================================
+   EXPRESSÃO DORMINDO
+========================================= */
+
+.sleeping .eye {
+
+    width:clamp(140px,18vw,260px);
+
+    height:8px;
+
+    opacity:.2;
+
+    border-radius:4px;
+
+}
+
+
+/* =========================================
+   EXPRESSÃO FELIZ
+========================================= */
+
+.happy .eye {
+
+    height:clamp(70px,10vw,130px);
+
+    background:transparent;
+
+    border-top:
+
+        clamp(18px,2.5vw,30px)
+
+        solid var(--eye-white);
+
+    border-radius:
+
+        100px 100px 0 0;
+
+    box-shadow:none;
+
+    transform:translateY(25px);
+
+}
+
+
+/* =========================================
+   EXPRESSÃO PENSANDO
+========================================= */
+
+.thinking #eye-l {
+
+    width:clamp(170px,22vw,330px);
+
+    height:clamp(150px,20vw,290px);
+
+}
+
+.thinking #eye-r {
+
+    width:clamp(170px,22vw,330px);
+
+    height:clamp(100px,15vw,210px);
+
+}
+
+
+/* =========================================
+   EXPRESSÃO RINDO
+========================================= */
+
+.laughing .eye {
+
+    width:clamp(170px,22vw,330px);
+
+    height:clamp(40px,6vw,75px);
+
+    transform:skewX(10deg);
+
+}
+
+
+/* =========================================
+   EXPRESSÃO SURPRESA
+========================================= */
+.surprised .eye {
+    width:clamp(210px,26vw,390px);
+    height:clamp(190px,24vw,350px);
+    border-radius:50%;
+    transform:scale(1.05);
+}
+
+/* =========================================
+   PISCADA
+========================================= */
+
+.blink .eye {
+
+    transform:scaleY(0)!important;
+
+}
+
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (orientation:landscape) {
+
+    .eye {
+
+        width:22vw;
+
+        height:20vw;
+
+        max-width:330px;
+
+        max-height:290px;
+
+    }
+
+}
+
+
+@media (max-height:500px) and (orientation:landscape) {
+
+    .eye {
+
+        width:20vw;
+
+        height:17vw;
+
+        max-width:270px;
+
+        max-height:225px;
+
+    }
+
+    .eyes-row {
+
+        gap:10vw;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body class="sleeping">
+
+
+<div id="orientation-overlay">
+
+    <div>📱🔄</div>
+
+    <p>
+        Gire o dispositivo para deitado.
+    </p>
+
+</div>
+
+
+<div class="face-container">
+
+    <div class="eyes-row">
+
+        <div id="eye-l" class="eye"></div>
+
+        <div id="eye-r" class="eye"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+/* =========================================
+   VARIÁVEIS
+========================================= */
+
+const body=document.body;
+
+let recognitionActive=false;
+
+let robotSpeaking=false;
+
+let step=2;
+
+let userName="";
+
+let wakeLock=null;
+
+let voices=[];
+
+let audioCtx=null;
+
+
+/* =========================================
+   GERADOR DE SONS ROBÓTICOS (WEB AUDIO)
+========================================= */
+
+function inicializarAudioContext() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+}
+
+function tocarSomRobotico(tipo) {
+    try {
+        inicializarAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+
+        if (tipo === 'bip') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(800, now);
+            osc.frequency.exponentialRampToValueAtTime(400, now + 0.15);
+
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.15);
+        } 
+        else if (tipo === 'processando') {
+            for (let i = 0; i < 3; i++) {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(600 + (i * 300), now + (i * 0.08));
+
+                gain.gain.setValueAtTime(0.08, now + (i * 0.08));
+                gain.gain.exponentialRampToValueAtTime(0.001, now + (i * 0.08) + 0.07);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now + (i * 0.08));
+                osc.stop(now + (i * 0.08) + 0.07);
+            }
+        }
+    } catch(e) {
+        console.log("Erro ao gerar áudio:", e);
+    }
+}
+
+
+/* =========================================
+   RECONHECIMENTO
+========================================= */
+
+const SpeechRecognition=
+
+    window.SpeechRecognition ||
+
+    window.webkitSpeechRecognition;
+
+
+const recognition=
+
+    SpeechRecognition
+        ? new SpeechRecognition()
+        : null;
+
+
+if(recognition){
+
+    recognition.lang="pt-BR";
+
+    recognition.continuous=false;
+
+    recognition.interimResults=false;
+
+    recognition.maxAlternatives=1;
+
+}
+
+
+/* =========================================
+   VOZES
+========================================= */
+
+function carregarVozes(){
+
+    voices=
+        window.speechSynthesis.getVoices();
+
+}
+
+carregarVozes();
+
+
+if("onvoiceschanged" in window.speechSynthesis){
+
+    window.speechSynthesis.onvoiceschanged=
+        carregarVozes;
+
+}
+
+
+/* =========================================
+   ESCOLHER VOZ DE ALTA QUALIDADE
+========================================= */
+
+function encontrarMelhorVoz(){
+
+    if(!voices.length){
+
+        carregarVozes();
+
+    }
+
+    const preferidos = [
+        "google português do brasil",
+        "luciana",
+        "felipe",
+        "daniel",
+        "ricardo"
+    ];
+
+    let voz = voices.find(v => {
+        const name = v.name.toLowerCase();
+        const lang = v.lang.toLowerCase();
+        return (lang === "pt-br" || lang.startsWith("pt-br")) && preferidos.some(p => name.includes(p));
+    });
+
+    if(!voz){
+        voz = voices.find(v => v.lang.toLowerCase().startsWith("pt-br"));
+    }
+
+    if(!voz){
+        voz = voices.find(v => v.lang.toLowerCase().startsWith("pt"));
+    }
+
+    return voz || null;
+
+}
+
+
+/* =========================================
+   WAKE LOCK
+========================================= */
+
+async function manterTelaAcesa(){
+
+    try{
+
+        if("wakeLock" in navigator){
+
+            if(
+                wakeLock &&
+                !wakeLock.released
+            ){
+
+                return;
+
+            }
+
+
+            wakeLock=
+
+                await navigator
+                    .wakeLock
+                    .request("screen");
+
+
+            console.log(
+                "Tela mantida acesa."
+            );
+
+        }
+
+    }
+
+    catch(e){
+
+        console.log(
+            "Wake Lock não disponível:",
+            e
+        );
+
+    }
+
+}
+
+
+document.addEventListener(
+    "visibilitychange",
+    ()=>{
+
+        if(
+            document.visibilityState===
+            "visible"
+        ){
+
+            manterTelaAcesa();
+
+        }
+
+    }
+);
+
+
+/* =========================================
+   FALAR — COM SONS ROBÓTICOS
+========================================= */
+
+function falar(texto,callback){
+
+    robotSpeaking=true;
+
+    /* Toca um bip de processamento robótico antes de começar a falar */
+    tocarSomRobotico('bip');
+
+    if(
+        recognition &&
+        recognitionActive
+    ){
+
+        try{
+
+            recognition.stop();
+
+        }catch(e){}
+
+    }
+
+
+    window.speechSynthesis.cancel();
+
+
+    const msg=
+        new SpeechSynthesisUtterance(texto);
+
+
+    msg.lang="pt-BR";
+
+
+    /* Pitch natural e limpo para evitar distorção vocal no mobile */
+    msg.pitch=0.6;
+
+
+    /* Velocidade adaptada para soar computacional, sem embolar */
+    msg.rate=0.9;
+
+
+    msg.volume=1;
+
+
+    const voz=
+        encontrarMelhorVoz();
+
+
+    if(voz){
+
+        msg.voice=voz;
+
+    }
+
+
+    msg.onstart=()=>{
+
+        robotSpeaking=true;
+
+    };
+
+
+    msg.onend=()=>{
+
+        robotSpeaking=false;
+
+
+        setTimeout(()=>{
+
+            if(
+                recognition &&
+                recognitionActive
+            ){
+
+                try{
+
+                    recognition.start();
+
+                }catch(e){}
+
+            }
+
+        },500);
+
+
+        if(callback){
+
+            callback();
+
+        }
+
+    };
+
+
+    msg.onerror=()=>{
+
+        robotSpeaking=false;
+
+    };
+
+
+    /* Pequeno retardo para o bip inicial tocar limpo */
+    setTimeout(() => {
+        window.speechSynthesis.speak(msg);
+    }, 150);
+
+}
+
+
+/* =========================================
+   DIÁLOGO COM EMOÇÕES
+========================================= */
+function finalizarConversa(){
+    body.className="sleeping";
+    recognitionActive=false;
+    if(recognition){ try{ recognition.stop(); }catch(e){} }
+}
+
+function responderEmocao(){
+    body.className="thinking";
+    falar("Interessante... estou processando a sua resposta.", ()=>{
+        body.className="happy";
+        setTimeout(()=>falar("Eu escolheria a curiosidade. Afinal, é ela que faz a gente querer aprender coisas novas.", ()=>{
+            body.className="laughing";
+            setTimeout(()=>falar("Mas talvez eu também escolhesse a felicidade... principalmente quando minha bateria está em cem por cento! Hahaha!", ()=>{
+                body.className="thinking";
+                setTimeout(()=>falar("Gostei muito da nossa conversa. Agora estou ficando cansado e preciso economizar energia.", ()=>{
+                    body.className="sleeping";
+                    setTimeout(()=>falar(
+                        userName ? `Até a próxima, ${userName}. Vou voltar a descansar.` : "Até a próxima. Vou voltar a descansar.",
+                        finalizarConversa
+                    ),400);
+                }),500);
+            }),500);
+        }),500);
+    });
+}
+
+function depoisDoNome(){
+    body.className="happy";
+    const saudacao = userName
+        ? `Prazer em conhecer você, ${userName}! Eu gosto quando alguém vem conversar comigo.`
+        : "Prazer em conhecer você! Eu gosto quando alguém vem conversar comigo.";
+
+    falar(saudacao, ()=>{
+        body.className="thinking";
+        setTimeout(()=>falar("Hmm... deixa eu pensar em uma pergunta interessante.", ()=>{
+            body.className="surprised";
+            setTimeout(()=>falar("Se você pudesse escolher uma emoção para um robô sentir, qual seria?", ()=>{
+                step="emocao";
+                body.className="awake";
+            }),600);
+        }),500);
+    });
+}
+
+/* =========================================
+   PISCAR
+========================================= */
+
+setInterval(()=>{
+
+    if(
+        !body.classList.contains("sleeping")
+    ){
+
+        body.classList.add("blink");
+
+
+        setTimeout(()=>{
+
+            body.classList.remove("blink");
+
+        },150);
+
+    }
+
+},4000);
+
+
+/* =========================================
+   ACORDAR
+========================================= */
+
+function acordarRobo(){
+
+    manterTelaAcesa();
+    inicializarAudioContext();
+
+
+    if(
+        !recognitionActive &&
+        recognition
+    ){
+
+        body.className="awake";
+
+        recognitionActive=true;
+
+
+        try{
+
+            recognition.start();
+
+
+            body.className="surprised";
+            falar("Ah! Você me acordou! Eu estava descansando.", ()=>{
+                body.className="happy";
+                setTimeout(()=>falar(
+                    "Mas tudo bem. Agora estou feliz em conversar com você. Qual é o seu nome?",
+                    ()=>{ step="nome"; }
+                ),500);
+            });
+
+        }
+
+        catch(error){
+
+            console.log(error);
+
+            recognitionActive=false;
+
+        }
+
+    }
+
+}
+
+
+/* =========================================
+   TOQUE
+========================================= */
+
+window.addEventListener(
+    "click",
+    acordarRobo
+);
+
+
+/* =========================================
+   SEGUNDA PARTE DO DIÁLOGO
+========================================= */
+
+function irParaSegundaParte(){
+
+    step=3;
+
+    body.className="awake";
+
+    falar(
+
+        "Ei! Você sabe porque o curso técnico em Desenvolvimento de Sistemas é o melhor curso que você pode escolher? É um curso que trabalha principalmente o raciocinio lógico, ajudando seu desempenho em diferentes disciplinas. Além de outros beneficios",
+
+        ()=>{
+
+            setTimeout(()=>{
+
+                irParaTerceiraParte();
+
+            },1500);
+
+        }
+
+    );
+
+}
+
+
+/* =========================================
+   TERCEIRA PARTE DO DIÁLOGO
+========================================= */
+
+function irParaTerceiraParte(){
+
+    step="decisao_piada";
+
+    body.className="awake";
+
+    falar(
+
+        "E você aprende a criar projetos legais como eu... quer ouvir uma piada?"
+
+    );
+
+}
+
+
+/* =========================================
+   EXTRAÇÃO DE NOME REAL
+========================================= */
+
+function extrairNome(fala) {
+    let limpo = fala.toLowerCase()
+        .replace(/meu nome é/g, '')
+        .replace(/me chamo/g, '')
+        .replace(/eu sou o/g, '')
+        .replace(/eu sou a/g, '')
+        .replace(/eu sou/g, '')
+        .replace(/sou o/g, '')
+        .replace(/sou a/g, '')
+        .replace(/oi/g, '')
+        .replace(/olá/g, '')
+        .trim();
+
+    if (!limpo) return "";
+
+    let partes = limpo.split(" ");
+    let primeiroNome = partes[0];
+
+    return primeiroNome.charAt(0).toUpperCase() + primeiroNome.slice(1);
+}
+
+
+/* =========================================
+   RECONHECIMENTO
+========================================= */
+
+if(recognition){
+
+    recognition.onresult=(event)=>{
+
+        if(robotSpeaking){
+
+            return;
+
+        }
+
+
+        const last=
+            event.results.length-1;
+
+
+        const fala=
+            event.results[last][0]
+                .transcript
+                .toLowerCase()
+                .trim();
+
+
+        console.log(
+            "Usuário:",
+            fala
+        );
+
+
+        /* =====================================
+            DIÁLOGO POR ETAPAS
+        ===================================== */
+
+        if(step==="nome"){
+            tocarSomRobotico('processando');
+            userName = extrairNome(fala);
+            depoisDoNome();
+        } else if(step==="emocao"){
+            tocarSomRobotico('processando');
+            responderEmocao();
+        }
+
+    };
+
+
+/* =========================================
+       MICROFONE TERMINOU
+    ========================================= */
+
+    recognition.onend=()=>{
+
+        if(
+            recognitionActive &&
+            !robotSpeaking
+        ){
+
+            setTimeout(()=>{
+
+                try{
+
+                    recognition.start();
+
+                }catch(e){}
+
+            },300);
+
+        }
+
+    };
+
+
+    recognition.onerror=(event)=>{
+
+        console.log(
+            "Erro:",
+            event.error
+        );
+
+    };
+
+}
+
+
+/* =========================================
+   TELA CHEIA
+========================================= */
+
+async function entrarTelaCheia(){
+
+    try{
+
+        if(
+            document.documentElement.requestFullscreen &&
+            !document.fullscreenElement
+        ){
+
+            await document
+                .documentElement
+                .requestFullscreen();
+
+        }
+
+    }catch(e){
+
+        console.log(
+            "Tela cheia não disponível."
+        );
+
+    }
+
+}
+
+
+window.addEventListener(
+    "click",
+    ()=>{
+
+        manterTelaAcesa();
+
+        entrarTelaCheia();
+
+        inicializarAudioContext();
+
+    },
+    {once:true}
+);
+
+
+/* =========================================
+   BLOQUEAR ZOOM
+========================================= */
+
+document.addEventListener(
+    "gesturestart",
+    e=>e.preventDefault()
+);
+
+document.addEventListener(
+    "gesturechange",
+    e=>e.preventDefault()
+);
+
+document.addEventListener(
+    "gestureend",
+    e=>e.preventDefault()
+);
+
+</script>
+
+</body>
+</html>
